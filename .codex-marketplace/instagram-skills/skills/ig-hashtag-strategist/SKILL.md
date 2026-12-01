@@ -9,6 +9,16 @@ Pick 3-5 hashtags that actually help, sized so the post can rank. The 30-tag wal
 is dead: in 2026 hashtags work as topic labels, and a small account ranks in
 niche tags, not in million-post broad ones. This skill builds the sized set.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - User has a caption, carousel, or Reel and needs hashtags
@@ -64,7 +74,7 @@ Placement: end of the caption or the first comment. Rotate the niche tags per to
 
 ## Hard rules
 
-Global voice rules: see root `SKILL.md` Voice rules. Additional skill-specific
+Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
 rules:
 
 - 3-5 tags total. Never output a 30-tag block.

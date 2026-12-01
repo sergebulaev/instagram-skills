@@ -12,6 +12,16 @@ part that needs it. On Instagram the whole follow decision happens on the
 profile header plus the first two or three grid rows: photo, NAME, bio, link,
 then the grid at a glance. That is what this fixes.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - User pastes their Instagram profile or @handle and asks for an audit
@@ -89,7 +99,7 @@ Not for writing captions (use `ig-caption-writer`) or planning a carousel
 
 ## Hard rules
 
-Global voice rules: see root `SKILL.md` Voice rules. Additional skill-specific
+Global voice rules: `../../references/voice-rules.md`. Additional skill-specific
 rules:
 
 - The header must pass the header test: a stranger reading only photo + NAME +

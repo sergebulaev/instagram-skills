@@ -9,6 +9,16 @@ Turn real Instagram data into a read on what is working: which posts in your nic
 
 One honest limit: Instagram caps and cookie-gates who **liked** or **commented** on someone else's post, so a liker or commenter roster is not reliably available for other accounts. The signal here is **niche post performance + profile stats**, which is what you can actually read on Instagram.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - "What is working in my niche / scan the #hashtag"
@@ -53,7 +63,7 @@ The read layer uses **Apify** (no login, no cookies). Get a free token at `https
 
 ## Hard rules
 
-Global voice rules: see root `SKILL.md` Voice rules. Additional skill-specific rules:
+Global voice rules: `../../references/voice-rules.md`. Additional skill-specific rules:
 
 - Be honest that Instagram hides **who liked or commented** on other accounts. This is **niche discovery + profile stats**, not a liker or engager roster. Do not imply otherwise.
 - **Normalize by follower count** before calling a post a winner, or you extract "big account" effects, not "good post" effects.

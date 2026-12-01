@@ -231,6 +231,24 @@ Every skill follows these rules automatically:
 5. The hook lives in the first 125 chars (everything after is behind the "more" fold).
 6. Hashtags are sizing, not volume: 3-5 sized tags, not 30. 0-3 emoji.
 
+**Where the rules live.** Claude Code loads each `skills/<name>/SKILL.md`, not the
+bundle's root `SKILL.md`, so every skill opens by reading
+[`references/voice-rules.md`](references/voice-rules.md) and
+[`references/operating-rules.md`](references/operating-rules.md) itself.
+`python3 evals/plugin_evals.py` runs the skills as an installed plugin with the
+root file removed and checks the rules still apply.
+
+## Your Voice Profile survives updates
+
+A plugin update replaces the bundle's whole folder, so the skills never write
+your filled profile into it. `ig-humanizer --mode profile` writes it to your
+memory folder instead: `./instagram-memory/` in your working folder if you made
+one, else the plugin's own data folder (`~/.claude/plugins/data/...`), which
+updates leave alone. Set `INSTAGRAM_MEMORY_DIR` in your shell to choose the
+place. A profile you already filled in `references/voice-profile.md` keeps
+being read until the next refresh moves it. Details:
+[`references/memory.md`](references/memory.md).
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -251,6 +269,8 @@ Every skill follows these rules automatically:
 - [`references/hashtag-strategy.md`](references/hashtag-strategy.md) - the 2026 sized-hashtag model (3-5, not 30)
 - [`references/media-workflow.md`](references/media-workflow.md) - the draft, upload, schedule media flow
 - [`references/voice-rules.md`](references/voice-rules.md) - the canonical voice rules every skill inherits
+- [`references/operating-rules.md`](references/operating-rules.md) - the approval flow, runnable commands for `lib/`, the media flow, URL shapes, known gotchas
+- [`references/memory.md`](references/memory.md) - where your filled Voice Profile lives, so a plugin update never wipes it
 
 ---
 

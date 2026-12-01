@@ -9,6 +9,16 @@ Paste a viral Reel or carousel URL (or the caption text). Get back: which hook
 formula it uses, the exact structure, why it worked, the primary goal it chased,
 and a blank template you can fill with your own voice.
 
+## Before you start
+
+These files are part of this skill, not background. Read them before the
+first draft (paths are from this skill's folder; in a Claude Code plugin the
+bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+
+- `../../references/voice-rules.md`: the voice rules every draft follows.
+- `../../references/operating-rules.md`: the approval flow, how to run the
+  bundle's code, known gotchas.
+
 ## When to use
 
 - User finds a viral Reel or carousel they want to study

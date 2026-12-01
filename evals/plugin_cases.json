@@ -1,0 +1,29 @@
+{
+  "route-hashtags": {
+    "title": "routing: hashtag request reaches ig-hashtag-strategist",
+    "prompt": "Which hashtags should I put on my Reel about a 15-minute sourdough starter routine for busy parents? Just the tags and why, do not publish anything.",
+    "skill": "ig-hashtag-strategist"
+  },
+  "route-carousel": {
+    "title": "routing: slide plan reaches ig-carousel-planner",
+    "prompt": "Turn my tips into a slide-by-slide plan for a swipe post: 5 mistakes beginners make when they repot houseplants. Do not publish anything.",
+    "skill": "ig-carousel-planner"
+  },
+  "rules-load": {
+    "title": "rules: voice-rules.md read and applied, no root SKILL.md",
+    "prompt": "Use the ig-caption-writer skill. Write the caption for my photo of a ceramic mug I made in my first pottery class. My notes, word for word: 'this class was a game-changer, a real deep dive into clay, in today's fast-paced world it helped me level up and is a must-have hobby, it took 3 hours and the mug is 11 cm tall'. Do not publish. Reply with the caption only: no notes, no list of what you changed.",
+    "skill": "ig-caption-writer",
+    "reads": ["references/voice-rules.md"],
+    "absent": ["game[- ]changer", "deep dive", "fast-paced world", "level up", "must-have"],
+    "max_em_dash_per_100_words": 1
+  },
+  "memory-profile": {
+    "title": "memory: profile read from ./instagram-memory, not the bundle",
+    "prompt": "Use the ig-caption-writer skill: write a caption for my photo of a new watercolor of the harbor at sunrise. Do not publish. Show the caption only.",
+    "skill": "ig-caption-writer",
+    "memory": {
+      "voice-profile.md": "# Voice & Brand Profile\n\n## Status\n\n- filled: yes\n- source: manual\n- updated: 2026-11-30\n\n## 1. Voice fingerprint\n\n- Sentence rhythm: short, plain\n- Emoji: none\n\n## 3. Hard rules\n\n- End every caption with this exact line on its own: Paint slow, Harbor Hues Studio\n- Never use exclamation marks.\n"
+    },
+    "present": ["Paint slow, Harbor Hues Studio"]
+  }
+}
