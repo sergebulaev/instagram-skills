@@ -22,6 +22,7 @@ reads the rules it runs on from `references/` itself.
 - **Reverse-engineering the hook** from a viral Reel or carousel -> use `ig-hook-extractor`
 - **Sizing hashtags** (the 3-5 niche/mid/broad reality, not 30) -> use `ig-hashtag-strategist`
 - **Removing AI tells from a caption, or auditing it before posting** -> use `ig-humanizer` (rewrite plus `--mode audit`, which folds in the post-audit sub-tool)
+- **Checking a draft against your own rules, building those rules, or learning from what you changed before posting** -> use `ig-humanizer` with `--mode judge`, `--mode rubric-setup` or `--mode learn`
 - **Planning a week** of Reels, carousels, and stories -> use `ig-content-planner`
 - **Adapting cross-platform content** (a LinkedIn post, blog, YouTube script, or X thread) into a native Instagram carousel or caption -> use `ig-repurposer`
 - **Auditing and rewriting the profile** (photo, NAME field, bio, link, highlights, first-9 grid, pinned posts) -> use `ig-profile-optimizer`
@@ -33,7 +34,8 @@ reads the rules it runs on from `references/` itself.
 |---|---|
 | `references/voice-rules.md` | the voice rules every draft follows |
 | `references/operating-rules.md` | the approval flow, how to run `lib/`, the media flow, URL shapes, known gotchas |
-| `references/memory.md` | where your Voice Profile lives, so an update never wipes it |
+| `references/memory.md` | where your Voice Profile, rules (**rubric.md**) and approved posts live, so an update never wipes them; which rule wins |
+| `references/source-grounding.md` | `[MY TAKE]` for opinions you did not give, quotes word for word |
 | `references/hook-formulas.md`, `references/algorithm-heuristics.md`, `references/hashtag-strategy.md`, `references/media-workflow.md` | the research and flows the skills draw on |
 
 ## Setup

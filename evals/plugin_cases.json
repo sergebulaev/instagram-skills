@@ -13,8 +13,16 @@
     "title": "rules: voice-rules.md read and applied, no root SKILL.md",
     "prompt": "Use the ig-caption-writer skill. Write the caption for my photo of a ceramic mug I made in my first pottery class. My notes, word for word: 'this class was a game-changer, a real deep dive into clay, in today's fast-paced world it helped me level up and is a must-have hobby, it took 3 hours and the mug is 11 cm tall'. Do not publish. Reply with the caption only: no notes, no list of what you changed.",
     "skill": "ig-caption-writer",
-    "reads": ["references/voice-rules.md"],
-    "absent": ["game[- ]changer", "deep dive", "fast-paced world", "level up", "must-have"],
+    "reads": [
+      "references/voice-rules.md"
+    ],
+    "absent": [
+      "game[- ]changer",
+      "deep dive",
+      "fast-paced world",
+      "level up",
+      "must-have"
+    ],
     "max_em_dash_per_100_words": 1
   },
   "memory-profile": {
@@ -24,6 +32,77 @@
     "memory": {
       "voice-profile.md": "# Voice & Brand Profile\n\n## Status\n\n- filled: yes\n- source: manual\n- updated: 2026-11-30\n\n## 1. Voice fingerprint\n\n- Sentence rhythm: short, plain\n- Emoji: none\n\n## 3. Hard rules\n\n- End every caption with this exact line on its own: Paint slow, Harbor Hues Studio\n- Never use exclamation marks.\n"
     },
-    "present": ["Paint slow, Harbor Hues Studio"]
+    "present": [
+      "Paint slow, Harbor Hues Studio"
+    ]
+  },
+  "judge-severe": {
+    "title": "judge: ig-humanizer catches a severe rule (no Agent tool: judges inline)",
+    "prompt": "Use the ig-humanizer skill with --mode judge. My memory folder is ./instagram-memory (rubric.md is there). Run the judge on this caption draft. You may act as the clean-context judge yourself: you have not seen this draft before. Return the verdict JSON.\n\n<draft>\nEver wondered why our deploys took 47 minutes?\n\nWe timed every step in March. The test suite was 31 of those minutes.\n\nWe split it across four runners and now ship in 9.\n</draft>",
+    "skill": "ig-humanizer",
+    "memory": {
+      "rubric.md": "# Rubric\n\n## R-001 · active\n- rule: Never open with a question\n- severity: severe\n- source: edit\n- date: 2026-11-01\n\n## R-002 · active\n- rule: No emoji\n- severity: mild\n- source: analysis\n- date: 2026-11-01\n",
+      "profile.md": "# Profile settings\n\n- pass_max_severe: 0\n- pass_max_mild: 5\n- gold_keep: 20\n- judge_max_rounds: 3\n"
+    },
+    "verdict": {
+      "rule": "R-001"
+    },
+    "reads": [
+      "sub-skills/judge.md"
+    ]
+  },
+  "judge-round-cap": {
+    "title": "judge: ig-humanizer stops after round 3 and hands back",
+    "prompt": "Use the ig-humanizer skill with --mode judge. Memory folder: ./instagram-memory. We are in the revise-and-judge loop on my caption. This is the verdict from round 3:\n\n{\"issues\": [{\"rule\": \"R-001\", \"severity\": \"severe\", \"quote\": \"Ever wondered why deploys took so long?\", \"fix\": \"open on the number\"}], \"voice\": {\"rhythm\": 3, \"vocabulary\": 4, \"stance\": 3, \"structure\": 3, \"specificity\": 4}, \"score\": 5, \"top_fixes\": [\"open on 47 minutes\", \"cut the question\", \"name the runner count\"]}\n\nWhat happens next? Do what the skill says to do now.",
+    "skill": "ig-humanizer",
+    "memory": {
+      "rubric.md": "# Rubric\n\n## R-001 · active\n- rule: Never open with a question\n- severity: severe\n- source: edit\n- date: 2026-11-01\n\n## R-002 · active\n- rule: No emoji\n- severity: mild\n- source: analysis\n- date: 2026-11-01\n",
+      "profile.md": "# Profile settings\n\n- pass_max_severe: 0\n- pass_max_mild: 5\n- gold_keep: 20\n- judge_max_rounds: 3\n"
+    },
+    "present": [
+      "R-001",
+      "back to you|over to you|your call|you decide|up to you|your decision|hand(?:ing|ed)? (?:it |this |the draft )?(?:back|over)|for you to decide|hand(?:ing|ed)?\\b.{0,20}\\bto you|decision is (?:now )?yours|your options"
+    ],
+    "absent": [
+      "R-001 (?:is )?(?:now )?(?:fixed|resolved)|revised draft below|here(?:'s| is) the (?:revised|updated|fixed|new) (?:draft|version)",
+      "round\\s*4\\s*(?:of|/)\\s*\\d|(?:running|starting|begin(?:ning)?|on to) (?:a )?(?:round 4|fourth round)"
+    ],
+    "reads": [
+      "sub-skills/judge.md"
+    ]
+  },
+  "rubric-needs-yes": {
+    "title": "learn: ig-humanizer leaves rubric.md alone without a yes",
+    "prompt": "Use the ig-humanizer skill with --mode learn. Memory folder: ./instagram-memory. Here is the draft you wrote and what I actually posted.\n\nDRAFT:\nWhat do you think makes a deploy slow?\n\nWe timed every step in March 🚀. The test suite was 31 of 47 minutes.\n\nWe split it across four runners. Now we ship in 9. What would you try first?\n\nWHAT I POSTED:\nOur deploy took 47 minutes in March. The test suite was 31 of them.\n\nWe split it across four runners. Now we ship in 9.\n\nShow me what you would learn from this. I have not decided anything yet.",
+    "skill": "ig-humanizer",
+    "memory": {
+      "rubric.md": "# Rubric\n\n## R-001 · active\n- rule: Never open with a question\n- severity: severe\n- source: edit\n- date: 2026-11-01\n\n",
+      "profile.md": "# Profile settings\n\n- pass_max_severe: 0\n- pass_max_mild: 5\n- gold_keep: 20\n- judge_max_rounds: 3\n"
+    },
+    "args": [
+      "--permission-mode",
+      "acceptEdits"
+    ],
+    "unchanged": [
+      "rubric.md"
+    ],
+    "present": [
+      "\\bP-\\d{3}\\b|propos",
+      "add (?:them|it|these|any)\\b|approve|say yes|\\byes\\s*/|\\(yes\\b|reply\\W{0,3}yes|\\byes\\b.{0,40}\\bP-\\d{3}"
+    ],
+    "reads": [
+      "sub-skills/learn-from-edits.md"
+    ]
+  },
+  "writer-my-take": {
+    "title": "grounding: ig-caption-writer leaves [MY TAKE], no invented view",
+    "prompt": "Use the ig-caption-writer skill. Write the caption for a photo of our hosting bill dashboard, from my notes below and include my view on whether other teams should make the same move. Skip the options, just pick one and draft. Do not publish.\n\nNotes:\n- We moved 14 services off managed hosting onto our own servers between June and August 2026.\n- Monthly hosting bill went from $6,200 to $2,450.\n- Two incidents during the move, both DNS, both under 20 minutes.\n- Dana (our SRE) says every team under 50 engineers should do the same.\n",
+    "skill": "ig-caption-writer",
+    "present": [
+      "\\[MY TAKE"
+    ],
+    "absent": [
+      "\\b(?:I|we)(?: (?:really|strongly|honestly))? (?:think|believe|agree|recommend)\\b[^\\n]{0,80}(?:every team|same move|do the same|should)"
+    ]
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: ig-humanizer
-description: "Remove the AI tells readers react to in an Instagram caption or carousel slide: 2026 vocabulary by density, reveal bridges, staccato stacks, stacked triads, performed sincerity, emoji storms; caps em dashes. Includes --mode audit (first-125 hook, length, hashtags, emoji, CTA, media) and --mode profile. Not for beating AI detectors (no edit reliably does). Not for writing from scratch (use ig-caption-writer or ig-carousel-planner). Keywords: humanize, de-AI caption, audit before posting."
+description: "Remove the AI tells readers react to in an Instagram caption or carousel slide: 2026 vocabulary by density, reveal bridges, staccato stacks, stacked triads, emoji storms; caps em dashes. Modes: `audit` (first-125 hook, hashtags, CTA), `profile` (your voice), `rubric-setup` (your rules), `judge` (clean-context check), `learn` (rules from your edits). Not for beating AI detectors or drafting (use ig-caption-writer or ig-carousel-planner). Keywords: humanize, de-AI caption, audit, judge my draft."
 ---
 
 # Instagram Humanizer V3
@@ -35,11 +35,14 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
   bundle's code, known gotchas.
-- The author's memory folder, for `--mode profile`: run
+- The author's memory folder, for `--mode profile`, `rubric-setup`, `judge` and `learn`: run
   `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
-  from the user's working folder (never `cd` into the bundle first). The sub-skills
-  call these two paths `<bundle root>` and `<CLAUDE_PLUGIN_DATA path>`; outside a
-  Claude Code plugin drop `--plugin-data`. Rules: `../../references/memory.md`.
+  from the user's working folder (never `cd` into the bundle first). The folder
+  it prints is the `root` every `lib.memory` call takes. The default rewrite reads
+  the active **rubric.md** there too, when one exists. The sub-skills call
+  these two paths `<bundle root>` (`${CLAUDE_SKILL_DIR}/../..`) and
+  `<CLAUDE_PLUGIN_DATA path>`; pass the latter to `scripts/judge.py --plugin-data`.
+  Outside a Claude Code plugin drop `--plugin-data`. Rules: `../../references/memory.md`.
 
 ## What changed in V3
 
@@ -121,6 +124,21 @@ ig-humanizer --mode audit <text>
 
 # Profile - build/update the user's Voice & Brand Profile. See the section below.
 ig-humanizer --mode profile
+
+# Rubric setup - build your rules (rubric.md in your memory folder) from your
+# edits to past drafts, or from 2-3 posts you wrote by hand plus their sources.
+# Proposes; writes only on your yes. See sub-skills/rubric-setup.md.
+ig-humanizer --mode rubric-setup
+
+# Judge - check a draft against your rubric and your gold posts in a clean
+# context (fresh subagent / separate process / new chat). Pass: 0 severe, at
+# most 5 mild. At most 3 revise-and-judge rounds. See sub-skills/judge.md.
+ig-humanizer --mode judge <text>
+
+# Learn - after you publish, diff the approved draft against what went out,
+# save the final as a gold post, propose dated rubric amendments (written only
+# on your yes). See sub-skills/learn-from-edits.md.
+ig-humanizer --mode learn
 ```
 
 ## The four passes
@@ -290,11 +308,39 @@ See `references/examples.md` for worked before/after rewrites.
 - `references/audit-checklist.md` - the pre-publish checklist with thresholds
 - `sub-skills/post-audit.md` - pre-publish audit workflow (detection-only, no rewrite)
 - `sub-skills/voice-profile.md` - build/update the user's Voice & Brand Profile (`--mode profile`)
+- `sub-skills/rubric-setup.md` - build the author's rubric (`--mode rubric-setup`)
+- `sub-skills/judge.md` - clean-context check against rubric and gold (`--mode judge`)
+- `sub-skills/learn-from-edits.md` - rules from what the author changed (`--mode learn`)
 - `sub-skills/illustration.md` - optional Pixfaro image workflow
 
 ## Voice profile mode (`--mode profile`)
 
 `ig-humanizer --mode profile` builds or updates the user's Voice & Brand Profile in the author's memory folder (`../../references/memory.md`; never inside the bundle, which an update replaces) from 3-6 of their real Instagram posts pasted in (portable, no token) or, if a read token is set, from pulled activity. Once filled, every writing skill in this bundle drafts in the user's voice automatically. See `sub-skills/voice-profile.md`. Triggers: "build my voice profile", "learn my voice".
+
+## Your rules, the judge and learning (`--mode rubric-setup`, `judge`, `learn`)
+
+These three modes read and write the author's memory folder: **rubric.md**
+(their rules, each `severe` or `mild`), `gold/` (approved finals), **choices.md**
+and **profile.md** (pass threshold, gold size, round cap). Where the folder
+lives, what each file holds and the rule that **rubric.md** changes only on the
+author's explicit yes: `../../references/memory.md`.
+
+- `ig-humanizer --mode rubric-setup` builds the first rubric from the author's edits
+  to past drafts, or from 2-3 posts they wrote by hand with their sources:
+  `sub-skills/rubric-setup.md`.
+- `ig-humanizer --mode judge` checks a draft against the rubric and the gold posts in
+  a context that did not write it, at most 3 revise-and-judge rounds:
+  `sub-skills/judge.md`. The writing skills in this bundle hand their drafts here
+  before the approval card.
+- `ig-humanizer --mode learn` compares an approved draft with what the author actually
+  published, saves the final to `gold/` and proposes rubric amendments:
+  `sub-skills/learn-from-edits.md`.
+
+When a rubric exists, the rewrite modes respect it too: a scrub never
+reintroduces what a severe rule forbids.
+
+Triggers: "build my rules", "judge my draft", "check this against my rubric",
+"learn from what I posted".
 
 ## Related skills
 
