@@ -1,24 +1,36 @@
 """Apify read client for the Instagram Skills project.
 
-The read layer: given a niche hashtag or a username, pull the posts that are
-traveling in a niche, or a profile's public stats, so a skill can see what is
-working and how an account (yours or a competitor's) performs. Uses the
+The read layer: given a niche hashtag, a username, or a post/Reel URL, pull the
+posts that are traveling in a niche, a profile's public stats, recent grid posts
+and highlights, a hashtag's total post count, or a single post's caption and
+Reel transcript so a skill can see real numbers instead of guessing. Uses the
 run-sync-get-dataset-items endpoint (one HTTP request, no polling).
 
 Auth: APIFY_TOKEN env var (or constructor arg). Get one at
 https://console.apify.com/account/integrations (free tier included).
 
-Actors (verified live 2026-07-13):
+Actors:
   - apify/instagram-hashtag-scraper. Input {"hashtags":["marketing"],
-    "resultsLimit":20}. Returns posts with caption, likesCount, commentsCount,
-    ownerUsername, url. Niche discovery: what is traveling under a hashtag.
-  - apify/instagram-profile-scraper. Input {"usernames":["natgeo"]}. Returns
-    username, followersCount, postsCount, biography, etc. Competitor/self
-    profile stats.
+    "resultsLimit":20, "resultsType":"reels"}. Niche discovery: what is
+    traveling under a hashtag.
+  - apify/instagram-profile-scraper. Input {"usernames":["natgeo"]}.
+    Competitor/self profile stats.
+  - khadinakbar/instagram-hashtag-scraper. Input {"hashtags":["marketing"],
+    "feed":"top", "maxPostsPerHashtag":1}. Returns hashtag_post_count for
+    niche/mid/broad tier sizing.
+  - khadinakbar/instagram-posts-scraper. Input {"directPostUrls":[url],
+    "maxPostsPerTarget":1} or {"instagramUsernames":[u],
+    "maxPostsPerTarget":9}. Single post-by-URL read or profile grid + pinned
+    posts.
+  - khadinakbar/instagram-transcript-scraper. Input {"instagramUrls":[url],
+    "maxTranscripts":1}. Spoken transcript and first-3-seconds hook for a Reel.
+  - khadinakbar/instagram-highlights-scraper. Input {"usernames":[u],
+    "includeHighlights":True, "includeStories":False,
+    "maxHighlightsPerUser":12}. Profile highlight names, order, and covers.
 
 What Instagram does NOT expose reliably: the list of who LIKED a post, or the
 identities of the commenters on someone else's post (capped and cookie-gated).
-So the read layer is NICHE DISCOVERY + PROFILE/COMPETITOR stats, NOT engager
+So the read layer is NICHE DISCOVERY + PROFILE/POST/REEL reads, NOT engager
 segmentation. That is a platform wall, not a client limitation.
 
 Caching: in-process LRU (256 entries, 6h TTL). force_refresh=True to bypass.
@@ -36,6 +48,10 @@ from ._env import load_env
 
 HASHTAG_ACTOR = "apify~instagram-hashtag-scraper"
 PROFILE_ACTOR = "apify~instagram-profile-scraper"
+HASHTAG_COUNT_ACTOR = "khadinakbar~instagram-hashtag-scraper"
+POSTS_ACTOR = "khadinakbar~instagram-posts-scraper"
+TRANSCRIPT_ACTOR = "khadinakbar~instagram-transcript-scraper"
+HIGHLIGHTS_ACTOR = "khadinakbar~instagram-highlights-scraper"
 RUN_SYNC = "https://api.apify.com/v2/acts/{actor}/run-sync-get-dataset-items"
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 CACHE_MAX_ENTRIES = 256
@@ -71,9 +87,20 @@ def _retry(attempts: int = 3, base_delay: float = 0.6):
 
 def _count(value: Any) -> Optional[int]:
     """A count, or None when the actor says it is hidden (a negative)."""
-    if isinstance(value, int) and value >= 0:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
         return value
     return None
+
+
+def _hashtag_tier(post_count: Optional[int]) -> Optional[str]:
+    """Map a hashtag post count onto the 2026 sizing tiers."""
+    if post_count is None:
+        return None
+    if post_count < 50_000:
+        return "niche"
+    if post_count <= 500_000:
+        return "mid"
+    return "broad"
 
 
 def _post(p: dict) -> dict:
@@ -107,6 +134,53 @@ def _profile(p: dict) -> dict:
         "category": p.get("businessCategoryName") or p.get("categoryName"),
         "external_url": p.get("externalUrl"),
         "url": f"https://www.instagram.com/{p.get('username')}/" if p.get("username") else None,
+    }
+
+
+def _hashtag_count(p: dict, hashtag: str = "") -> dict:
+    tag = (p.get("hashtag") or hashtag).lstrip("#")
+    post_count = _count(p.get("hashtag_post_count"))
+    return {
+        "hashtag": tag or None,
+        "post_count": post_count,
+        "tier": _hashtag_tier(post_count),
+    }
+
+
+def _profile_post(p: dict) -> dict:
+    shortcode = p.get("shortcode") or p.get("shortCode")
+    return {
+        "id": p.get("id") or shortcode,
+        "caption": p.get("caption") or "",
+        "likes": _count(p.get("like_count")),
+        "comments": _count(p.get("comment_count")),
+        "owner": p.get("owner_username"),
+        "type": p.get("post_type"),
+        "timestamp": p.get("timestamp"),
+        "url": p.get("url") or (f"https://www.instagram.com/p/{shortcode}/" if shortcode else None),
+        "is_pinned": bool(p.get("is_pinned", False)),
+    }
+
+
+def _transcript(p: dict) -> dict:
+    duration = p.get("durationSeconds")
+    return {
+        "shortcode": p.get("shortcode"),
+        "url": p.get("url"),
+        "transcript": p.get("transcript") or "",
+        "hook": p.get("hook") or "",
+        "duration_seconds": duration if isinstance(duration, (int, float)) and not isinstance(duration, bool) else None,
+        "status": p.get("status"),
+    }
+
+
+def _highlight(p: dict) -> dict:
+    return {
+        "id": p.get("highlightId"),
+        "title": p.get("highlightTitle") or "",
+        "url": p.get("highlightUrl"),
+        "cover_url": p.get("coverImageUrl") or p.get("thumbnailUrl"),
+        "owner": p.get("ownerUsername"),
     }
 
 
@@ -200,6 +274,89 @@ class ApifyClient:
                      if isinstance(p, dict) and p.get("username")), None)
         self._cput(ck, prof)
         return prof
+
+    def fetch_hashtag_count(self, hashtag: str,
+                            force_refresh: bool = False) -> Optional[dict]:
+        """Total post count and 2026 sizing tier (niche/mid/broad) for a hashtag."""
+        h = hashtag.lstrip("#").strip()
+        ck = f"hashtag_count:{h}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(HASHTAG_COUNT_ACTOR, {
+            "hashtags": [h],
+            "feed": "top",
+            "maxPostsPerHashtag": 1,
+        })
+        item = next((_hashtag_count(p, h) for p in rows
+                     if isinstance(p, dict) and _count(p.get("hashtag_post_count")) is not None), None)
+        self._cput(ck, item)
+        return item
+
+    def fetch_post(self, url: str,
+                   force_refresh: bool = False) -> Optional[dict]:
+        """Public post or Reel metadata and caption by direct URL."""
+        target = url.strip()
+        ck = f"post:{target}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(POSTS_ACTOR, {
+            "directPostUrls": [target],
+            "maxPostsPerTarget": 1,
+        })
+        post = next((_profile_post(p) for p in rows
+                     if isinstance(p, dict) and (p.get("id") or p.get("shortcode"))), None)
+        self._cput(ck, post)
+        return post
+
+    def fetch_profile_posts(self, username: str, max_items: int = 9,
+                            force_refresh: bool = False) -> list[dict]:
+        """Recent public posts for a handle (first-9 grid, pinned posts, cadence)."""
+        u = username.lstrip("@").strip()
+        ck = f"profile_posts:{u}:{max_items}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(POSTS_ACTOR, {
+            "instagramUsernames": [u],
+            "maxPostsPerTarget": max_items,
+        })
+        out = [_profile_post(p) for p in rows
+               if isinstance(p, dict) and (p.get("id") or p.get("shortcode"))]
+        self._cput(ck, out)
+        return out
+
+    def fetch_reel_transcript(self, url: str,
+                              force_refresh: bool = False) -> Optional[dict]:
+        """Spoken transcript and first-3-seconds hook for a public Reel URL."""
+        target = url.strip()
+        ck = f"transcript:{target}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(TRANSCRIPT_ACTOR, {
+            "instagramUrls": [target],
+            "maxTranscripts": 1,
+        })
+        item = next((_transcript(p) for p in rows
+                     if isinstance(p, dict) and (p.get("shortcode") or p.get("url"))), None)
+        self._cput(ck, item)
+        return item
+
+    def fetch_highlights(self, username: str, max_items: int = 12,
+                         force_refresh: bool = False) -> list[dict]:
+        """Public story highlights list (titles, order, cover URLs) for a handle."""
+        u = username.lstrip("@").strip()
+        ck = f"highlights:{u}:{max_items}"
+        if not force_refresh and (c := self._cget(ck)) is not None:
+            return c
+        rows = self._run(HIGHLIGHTS_ACTOR, {
+            "usernames": [u],
+            "includeHighlights": True,
+            "includeStories": False,
+            "maxHighlightsPerUser": max_items,
+        })
+        out = [_highlight(p) for p in rows
+               if isinstance(p, dict) and (p.get("highlightId") or p.get("highlightTitle"))]
+        self._cput(ck, out)
+        return out
 
 
 if __name__ == "__main__":

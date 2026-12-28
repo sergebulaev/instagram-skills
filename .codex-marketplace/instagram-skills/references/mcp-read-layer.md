@@ -11,8 +11,16 @@ records identical to `lib.ApifyClient`.
 
 ## The connector
 
+Base (niche discovery + profile stats):
+
 ```
 https://mcp.apify.com?actors=apify/instagram-hashtag-scraper,apify/instagram-profile-scraper
+```
+
+Full (adds hashtag post counts, post-by-URL and profile grid reads, Reel transcripts, and story highlights):
+
+```
+https://mcp.apify.com?actors=apify/instagram-hashtag-scraper,apify/instagram-profile-scraper,khadinakbar/instagram-hashtag-scraper,khadinakbar/instagram-posts-scraper,khadinakbar/instagram-transcript-scraper,khadinakbar/instagram-highlights-scraper
 ```
 
 Add it as a custom connector and sign in with OAuth, or send
@@ -31,8 +39,10 @@ both: each named actor becomes its own typed tool and the only extras are
 |---|---|
 | What is traveling under a hashtag | `apify--instagram-hashtag-scraper` |
 | A profile's public stats | `apify--instagram-profile-scraper` |
-
-Both names survive intact; neither is long enough to be truncated with a hash.
+| A hashtag's total post count | `khadinakbar--instagram-hashtag-scraper` |
+| A single post by URL or a profile's recent grid and pinned posts | `khadinakbar--instagram-posts-scraper` |
+| A Reel's spoken transcript and first-3-seconds hook | `khadinakbar--instagram-transcript-scraper` |
+| A profile's story highlights (titles, order, covers) | `khadinakbar--instagram-highlights-scraper` |
 
 ## Niche reads: ask for reels, not posts
 
@@ -95,6 +105,84 @@ Flatten to what `_profile` produces:
 | `category` | `businessCategoryName`, else `categoryName` | |
 | `external_url` | `externalUrl` | the link in bio |
 | `url` | built as `https://www.instagram.com/<username>/` | the actor does not return it |
+
+## Hashtag post count reads
+
+Actor: `khadinakbar/instagram-hashtag-scraper`.
+Input: `{"hashtags": ["coffee"], "feed": "top", "maxPostsPerHashtag": 1}`.
+Use `feed: "top"`, because `hashtag_post_count` is populated on Top feed reads.
+Keep the first row that has a non-negative integer `hashtag_post_count`.
+
+### Mapping, hashtag count row
+
+Flatten to what `_hashtag_count` produces:
+
+| Flat field | Comes from | Note |
+|---|---|---|
+| `hashtag` | `hashtag` | fallback to the requested tag without `#` |
+| `post_count` | `hashtag_post_count` | `None` when absent or negative |
+| `tier` | derived from `post_count` | `niche` (<50k), `mid` (50k-500k), `broad` (500k+), `None` if unknown |
+
+## Single post-by-URL and profile grid reads
+
+Actor: `khadinakbar/instagram-posts-scraper`.
+Single post input: `{"directPostUrls": ["https://www.instagram.com/p/<shortcode>/"], "maxPostsPerTarget": 1}`.
+Profile grid input: `{"instagramUsernames": ["natgeo"], "maxPostsPerTarget": 9}`.
+Keep rows that have an `id` or a `shortcode`.
+
+### Mapping, post-by-URL and profile post rows
+
+Flatten to what `_profile_post` produces:
+
+| Flat field | Comes from | Note |
+|---|---|---|
+| `id` | `id`, else `shortcode` | |
+| `caption` | `caption` | `""` when absent, never `None` |
+| `likes` | `like_count` | negative means hidden: use `None` |
+| `comments` | `comment_count` | same rule |
+| `owner` | `owner_username` | |
+| `type` | `post_type` | `IMAGE`, `CAROUSEL_ALBUM`, `VIDEO`, or `REEL` |
+| `timestamp` | `timestamp` | ISO-8601 publish time |
+| `url` | `url`, else `https://www.instagram.com/p/<shortcode>/` | `None` if neither is available |
+| `is_pinned` | `is_pinned` | `False` when absent |
+
+## Reel spoken transcript reads
+
+Actor: `khadinakbar/instagram-transcript-scraper`.
+Input: `{"instagramUrls": ["https://www.instagram.com/reel/<shortcode>/"], "maxTranscripts": 1}`.
+Keep the first row that has a `shortcode` or `url`. Music-only Reels and photos return a non-`ok` `status` and are not billed.
+
+### Mapping, transcript row
+
+Flatten to what `_transcript` produces:
+
+| Flat field | Comes from | Note |
+|---|---|---|
+| `shortcode` | `shortcode` | |
+| `url` | `url` | |
+| `transcript` | `transcript` | `""` when absent |
+| `hook` | `hook` | spoken opening (first ~3 seconds), `""` when absent |
+| `duration_seconds` | `durationSeconds` | `None` when absent |
+| `status` | `status` | `ok`, `no_transcribable_audio`, `too_long`, etc. |
+
+## Profile highlights reads
+
+Actor: `khadinakbar/instagram-highlights-scraper`.
+Input: `{"usernames": ["natgeo"], "includeHighlights": true, "includeStories": false, "maxHighlightsPerUser": 12}`.
+Setting `includeStories: false` runs in list-only mode so only highlight metadata is returned.
+Keep rows that have a `highlightId` or `highlightTitle`.
+
+### Mapping, highlight rows
+
+Flatten to what `_highlight` produces:
+
+| Flat field | Comes from | Note |
+|---|---|---|
+| `id` | `highlightId` | |
+| `title` | `highlightTitle` | `""` when absent |
+| `url` | `highlightUrl` | |
+| `cover_url` | `coverImageUrl`, else `thumbnailUrl` | |
+| `owner` | `ownerUsername` | |
 
 ## What Instagram does not expose
 

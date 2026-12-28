@@ -60,6 +60,7 @@ The read layer uses **Apify** (no login, no cookies). Get a free token at `https
 |---|---|
 | `fetch_niche_posts(hashtag, max_items, kind)` | what is traveling under a hashtag: caption, likes, comments, owner, type, url. `kind` defaults to `"reels"`, the only mode that carries engagement; `"posts"` returns minutes-old feed posts whose like counts are 0 |
 | `fetch_profile(username)` | profile stats: username, followers, following, posts, bio, category, verified, business |
+| `fetch_profile_posts(username, max_items)` | recent public posts for a handle: caption, likes, comments, type, timestamp, url, `is_pinned` |
 
 ## Hard rules
 

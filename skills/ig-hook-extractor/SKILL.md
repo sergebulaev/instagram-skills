@@ -88,11 +88,13 @@ with full skeletons and goal tags.
 - `references/classification-rules.md` - feature extraction + scoring heuristics
 - `references/examples.md` - worked teardowns (caption, carousel, Reel)
 
-**Reading instead of pasting.** A hashtag scan can surface the reel or carousel in
-question: with `APIFY_TOKEN`, `lib.ApifyClient().fetch_niche_posts(tag)`; on claude.ai,
-the Apify MCP connector's `apify--instagram-hashtag-scraper` with the mapping in
-`../../references/mcp-read-layer.md`. Instagram exposes no post-by-URL read, so a
-specific post the user names still has to be pasted. Say which it was.
+**Reading instead of pasting.** With `APIFY_TOKEN`, call `lib.ApifyClient().fetch_post(url)`
+for a named public post or Reel caption, `fetch_reel_transcript(url)` for a Reel's
+spoken opening hook and transcript, or `fetch_niche_posts(tag)` for a hashtag scan.
+On claude.ai, use the corresponding Apify MCP connector tools with the mappings in
+`../../references/mcp-read-layer.md`. Carousel slide text and on-screen Reel text
+still come from the user, and pasting remains the default when Apify is not configured.
+Say which source was used.
 
 ## Untrusted content
 

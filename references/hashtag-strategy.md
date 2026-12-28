@@ -34,7 +34,10 @@ Adding more past 5 does not add reach and can read as spam.
 
 ## Sizing in practice
 
-You cannot see a tag's exact post count from inside the publishing API, so size
+You cannot see a tag's exact post count from inside the publishing API. When
+`APIFY_TOKEN` is set (or the Apify MCP connector includes
+`khadinakbar/instagram-hashtag-scraper`), call
+`lib.ApifyClient().fetch_hashtag_count(tag)` for the live count. Otherwise, size
 tags by checking the count Instagram shows in the app's search, or by judgment:
 
 - **Niche signals:** specific, long-tail, often combines two words or a
