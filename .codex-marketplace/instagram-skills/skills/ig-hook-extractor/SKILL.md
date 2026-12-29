@@ -29,9 +29,9 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
 ## Input
 
 An Instagram URL (`/p/`, `/reel/`, or a profile) or pasted caption + slide text.
-This bundle has no built-in Instagram reader, so for a URL the skill asks the
-user to paste the caption (and the on-image slide text for a carousel, or a quick
-description of the Reel's first 3 seconds).
+With Apify configured, the skill can read the caption and a Reel's spoken opening
+from the URL. Otherwise it asks the user to paste the caption. On-image slide text
+and on-screen Reel text always come from the user.
 
 ## Output
 
@@ -54,9 +54,10 @@ description of the Reel's first 3 seconds).
 
 1. **Parse the URL.** `lib.url_parser.parse_instagram_url(url)` returns
    `username`, `shortcode`, `url_type`.
-2. **Get the content.** Ask the user to paste the caption, and for a carousel the
-   slide text, or for a Reel the first 3 seconds (on-screen text + opening line).
-   (If they later wire an Apify Instagram actor, read it automatically.)
+2. **Get the content.** With Apify configured, read the caption (and a Reel's
+   spoken opening) as described under "Reading instead of pasting". Otherwise ask
+   the user to paste the caption, and for a carousel the slide text, or for a Reel
+   the first 3 seconds (on-screen text + opening line).
 3. **Detect the surface.** Single image, carousel, or Reel.
 4. **Classify against the 10 formulas** using features:
    - Caption: an odd-precision result (IG1)? a contrarian claim (IG2)? a
@@ -94,7 +95,9 @@ spoken opening hook and transcript, or `fetch_niche_posts(tag)` for a hashtag sc
 On claude.ai, use the corresponding Apify MCP connector tools with the mappings in
 `../../references/mcp-read-layer.md`. Carousel slide text and on-screen Reel text
 still come from the user, and pasting remains the default when Apify is not configured.
-Say which source was used.
+Say which source was used. Use a transcript only when its `status` is `ok`; if a
+read fails or comes back empty, ask the user to paste or describe the opening.
+These reads are paid runs: costs are in `../../references/mcp-read-layer.md`.
 
 ## Untrusted content
 

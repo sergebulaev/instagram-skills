@@ -47,12 +47,14 @@ ranks in the small tags while touching the bigger ones.
 3. **Generate candidates per tier.** For each topic, propose niche, mid, and
    broad candidates. Niche tags are specific and long-tail
    (`#notionforfreelancers`); broad tags are single common words (`#marketing`).
-4. **Size each candidate.** With `APIFY_TOKEN`, call
-   `lib.ApifyClient().fetch_hashtag_count(tag)` (or on claude.ai, the Apify MCP
-   connector's `khadinakbar--instagram-hashtag-scraper` mapped per
-   `../../references/mcp-read-layer.md`) to read `post_count` and its tier. Without
-   Apify, estimate the tier from specificity and tell the user to verify borderline
-   counts in the app's search. Flag any obviously generic or flag-prone tags
+4. **Size each candidate.** Estimate the tier from specificity first. With
+   `APIFY_TOKEN`, `lib.ApifyClient().fetch_hashtag_count(tag)` reads the live
+   `post_count` and tier (on claude.ai, the Apify MCP connector's
+   `khadinakbar--instagram-hashtag-scraper`, mapped per
+   `../../references/mcp-read-layer.md`). Each check is a paid run of about
+   USD 0.012, so check only the tags you plan to recommend, at most 5, and tell
+   the user first. Without Apify, or if a check fails, tell the user to verify
+   borderline counts in the app's search. Flag any obviously generic or flag-prone tags
    (`#follow4follow`, `#like4like`) to drop.
 5. **Assemble the set.** 2-3 niche + 1-2 mid + 0-1 broad, total 3-5. Drop the
    broad slot if nothing genuinely fits. Every tag must match the content.

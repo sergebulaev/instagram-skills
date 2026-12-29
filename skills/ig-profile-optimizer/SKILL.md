@@ -51,10 +51,12 @@ Not for writing captions (use `ig-caption-writer`) or planning a carousel
    public profile stats (`lib.ApifyClient().fetch_profile(handle)`), the first-9
    grid and pinned posts (`fetch_profile_posts(handle, max_items=9)`), and
    highlights (`fetch_highlights(handle)`); on claude.ai, use the Apify MCP
-   connector tools mapped in `../../references/mcp-read-layer.md`. Without Apify,
-   work from what the user pastes or screenshots. Note the account type (personal
-   / creator / business), since business and creator unlock the category label
-   and the professional dashboard.
+   connector tools mapped in `../../references/mcp-read-layer.md`, which lists
+   what each paid read costs. An empty grid or highlights result can also mean a
+   private or misspelled account, so ask before scoring it as missing. Without
+   Apify, work from what the user pastes or screenshots. Note the account type
+   (personal / creator / business), since business and creator unlock the
+   category label and the professional dashboard.
 2. **Score the 9 parts** against the scorecard below.
 3. **Weight the NAME field with a keyword.** The NAME field (not the @handle) is
    what Instagram search indexes. Set it to `Real Name + the topic people type`

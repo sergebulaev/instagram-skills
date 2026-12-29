@@ -69,12 +69,18 @@ class TestApifyNormalizers(unittest.TestCase):
         self.assertEqual(row["duration_seconds"], 45.5)
         self.assertEqual(row["status"], "ok")
 
-    def test_highlight_normalizer_falls_back_to_thumbnail(self):
+    def test_transcript_normalizer_keeps_non_ok_status(self):
+        row = _transcript({"shortcode": "abc", "transcript": None, "hook": None, "status": "too_long"})
+        self.assertEqual(row["transcript"], "")
+        self.assertEqual(row["hook"], "")
+        self.assertEqual(row["status"], "too_long")
+
+    def test_highlight_normalizer_falls_back_to_cover_thumbnail(self):
         row = _highlight({
             "highlightId": "18418674406093901",
             "highlightTitle": "Start Here",
             "highlightUrl": "https://www.instagram.com/stories/highlights/18418674406093901/",
-            "thumbnailUrl": "https://cdn.example/thumb.jpg",
+            "coverThumbnailUrl": "https://cdn.example/thumb.jpg",
             "ownerUsername": "nasa",
         })
         self.assertEqual(row["title"], "Start Here")
@@ -128,6 +134,7 @@ class TestApifyClientMethods(unittest.TestCase):
         mock_run.assert_called_once_with(TRANSCRIPT_ACTOR, {
             "instagramUrls": [url],
             "maxTranscripts": 1,
+            "skipAlreadyDelivered": False,
         })
 
     def test_fetch_highlights_list_only_mode(self):

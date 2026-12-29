@@ -110,8 +110,8 @@ otherwise.
   Apify token a query parameter, neither of which `requests` strips across hosts.
   `scripts/check_security_boundaries.py` enforces all three.
 - `references/mcp-read-layer.md` is the read path for anyone without a shell, which is
-  everyone on claude.ai: the filtered `mcp.apify.com?actors=` connector URL, both tool
-  names, the inputs, and the mappings back to what `_post` and `_profile` produce.
+  everyone on claude.ai: the filtered `mcp.apify.com?actors=` connector URL, the tool
+  names, the inputs, and the mappings back to what the client's normalizers produce.
   **Keep the filter**: the bare server also hands the agent `call-actor`. Niche reads
   default to `resultsType: "reels"` because the actor's own default returns feed posts
   with zero likes. `scripts/check_mcp_mapping.py` fails if an actor id, an input key or
@@ -137,10 +137,9 @@ otherwise.
   writer skills produce the caption; the user supplies the media. `publish()`
   only auto-posts on the Publora tier when `media` file paths are provided;
   otherwise it returns the copy-paste caption block with a media reminder.
-- **No read layer ships by default.** There is no cheap, documented Instagram
-  post-read actor wired in. `ig-hook-extractor` asks the user to paste the
-  caption (and slide or Reel hook). If an Instagram-read actor is added later,
-  gate it behind `APIFY_TOKEN` and keep the paste fallback.
+- **Reads are optional.** `lib/apify_client.py` stays gated behind `APIFY_TOKEN`
+  (or the MCP connector), and every skill keeps its paste or estimate fallback.
+  Slide text and on-screen Reel text always come from the user.
 - Don't name competing third-party schedulers in committed files. The bundle is
   positioned around the Publora write integration.
 

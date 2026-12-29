@@ -9,12 +9,16 @@ run-sync-get-dataset-items endpoint (one HTTP request, no polling).
 Auth: APIFY_TOKEN env var (or constructor arg). Get one at
 https://console.apify.com/account/integrations (free tier included).
 
-Actors:
+Actors (verified live 2026-07-13):
   - apify/instagram-hashtag-scraper. Input {"hashtags":["marketing"],
-    "resultsLimit":20, "resultsType":"reels"}. Niche discovery: what is
-    traveling under a hashtag.
-  - apify/instagram-profile-scraper. Input {"usernames":["natgeo"]}.
-    Competitor/self profile stats.
+    "resultsLimit":20}. Returns posts with caption, likesCount, commentsCount,
+    ownerUsername, url. Niche discovery: what is traveling under a hashtag.
+  - apify/instagram-profile-scraper. Input {"usernames":["natgeo"]}. Returns
+    username, followersCount, postsCount, biography, etc. Competitor/self
+    profile stats.
+
+Extra reads, paid per use (input schemas checked 2026-12-29, prices in
+references/mcp-read-layer.md):
   - khadinakbar/instagram-hashtag-scraper. Input {"hashtags":["marketing"],
     "feed":"top", "maxPostsPerHashtag":1}. Returns hashtag_post_count for
     niche/mid/broad tier sizing.
@@ -23,7 +27,8 @@ Actors:
     "maxPostsPerTarget":9}. Single post-by-URL read or profile grid + pinned
     posts.
   - khadinakbar/instagram-transcript-scraper. Input {"instagramUrls":[url],
-    "maxTranscripts":1}. Spoken transcript and first-3-seconds hook for a Reel.
+    "maxTranscripts":1, "skipAlreadyDelivered":False}. Spoken transcript and
+    first-3-seconds hook for a Reel.
   - khadinakbar/instagram-highlights-scraper. Input {"usernames":[u],
     "includeHighlights":True, "includeStories":False,
     "maxHighlightsPerUser":12}. Profile highlight names, order, and covers.
@@ -179,7 +184,7 @@ def _highlight(p: dict) -> dict:
         "id": p.get("highlightId"),
         "title": p.get("highlightTitle") or "",
         "url": p.get("highlightUrl"),
-        "cover_url": p.get("coverImageUrl") or p.get("thumbnailUrl"),
+        "cover_url": p.get("coverImageUrl") or p.get("coverThumbnailUrl"),
         "owner": p.get("ownerUsername"),
     }
 
@@ -326,7 +331,12 @@ class ApifyClient:
 
     def fetch_reel_transcript(self, url: str,
                               force_refresh: bool = False) -> Optional[dict]:
-        """Spoken transcript and first-3-seconds hook for a public Reel URL."""
+        """Spoken transcript and first-3-seconds hook for a public Reel URL.
+
+        Use the text only when `status` is "ok". `skipAlreadyDelivered` is sent
+        as False because the actor defaults it to True and then returns no row
+        for a Reel this account has read before.
+        """
         target = url.strip()
         ck = f"transcript:{target}"
         if not force_refresh and (c := self._cget(ck)) is not None:
@@ -334,6 +344,7 @@ class ApifyClient:
         rows = self._run(TRANSCRIPT_ACTOR, {
             "instagramUrls": [target],
             "maxTranscripts": 1,
+            "skipAlreadyDelivered": False,
         })
         item = next((_transcript(p) for p in rows
                      if isinstance(p, dict) and (p.get("shortcode") or p.get("url"))), None)
