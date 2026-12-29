@@ -30,11 +30,13 @@ CITES = "references/untrusted-content.md"
 #: Skills whose input is content somebody else wrote.
 REQUIRED = {
     "ig-audience-insights",
+    "ig-hashtag-strategist",
     "ig-hook-extractor",
+    "ig-profile-optimizer",
 }
 
 #: Calls that return text somebody else wrote.
-READ_CALLS = re.compile(r"fetch_niche_posts|fetch_profile")
+READ_CALLS = re.compile(r"fetch_niche_posts|fetch_profile|fetch_hashtag_count|fetch_post|fetch_profile_posts|fetch_reel_transcript|fetch_highlights")
 
 
 def main() -> int:

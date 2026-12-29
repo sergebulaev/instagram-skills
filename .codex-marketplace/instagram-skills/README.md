@@ -367,6 +367,13 @@ like counts of 0: measured across #marketing, #fitness and #coffee, 14 of 15
 rows had zero engagement, while reels on the same hashtags returned 758, 2004,
 3462.
 
+Other skills can use four more actors, all published by `khadinakbar` and paid
+per use: a hashtag's post count (`khadinakbar/instagram-hashtag-scraper`), a post
+by URL or a profile's recent grid (`khadinakbar/instagram-posts-scraper`), a
+Reel's spoken opening (`khadinakbar/instagram-transcript-scraper`) and a
+profile's highlights (`khadinakbar/instagram-highlights-scraper`). All are
+optional. Without them the skills estimate or ask you to paste.
+
 **Two ways in.** With a shell, `APIFY_TOKEN=apify_api_...` in your `.env`. On
 claude.ai, where a skill has no environment to hold a token, add Apify's MCP
 server as a custom connector:
@@ -378,14 +385,15 @@ https://mcp.apify.com?actors=apify/instagram-hashtag-scraper,apify/instagram-pro
 Sign in with OAuth on first use, no key on disk. **Keep the `?actors=` filter**:
 the bare `https://mcp.apify.com` also hands the agent `search-actors` and
 `call-actor`, which run anything in the Apify Store at whatever that actor
-charges. Details and the field mapping:
+charges. This URL covers the first two actors. The longer URL that adds the
+other four, their costs and the field mapping are in
 [`references/mcp-read-layer.md`](references/mcp-read-layer.md).
 
-**What it cannot do**, on either path, because Instagram gates it: there is no
-post-by-URL read, so `ig-hook-extractor` still asks you to paste a specific
-caption; the list of who liked a post is not available; and commenter identities
-on someone else's post are capped and cookie-walled. A skill offering engager
-segmentation here would be inventing it.
+**What it cannot do**, on either path, because Instagram gates it: the list of
+who liked a post is not available; and commenter identities on someone else's
+post are capped and cookie-walled. A skill offering engager segmentation here
+would be inventing it. Text drawn on a carousel slide or a Reel is not read
+either, so `ig-hook-extractor` still asks you for it.
 
 </details>
 

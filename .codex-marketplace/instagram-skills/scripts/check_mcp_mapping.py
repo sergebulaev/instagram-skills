@@ -28,7 +28,14 @@ sys.path.insert(0, str(ROOT))
 DOC = ROOT / "references" / "mcp-read-layer.md"
 CLIENT = ROOT / "lib" / "apify_client.py"
 #: (module, attribute) of every function that flattens an actor row.
-NORMALIZERS = (("lib.apify_client", "_post"), ("lib.apify_client", "_profile"))
+NORMALIZERS = (
+    ("lib.apify_client", "_post"),
+    ("lib.apify_client", "_profile"),
+    ("lib.apify_client", "_hashtag_count"),
+    ("lib.apify_client", "_profile_post"),
+    ("lib.apify_client", "_transcript"),
+    ("lib.apify_client", "_highlight"),
+)
 #: Input keys that are near-misses, documented so nobody sends them again.
 WARN_ABOUT = ("resultsType",)
 

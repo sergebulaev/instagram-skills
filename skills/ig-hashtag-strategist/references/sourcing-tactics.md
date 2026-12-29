@@ -29,9 +29,9 @@ Broad tags (500k+) are single common words: `#marketing`, `#fitness`, `#food`.
 They rank for minutes, so treat them as a category label. Use at most one, and
 only if it genuinely fits. Skip it rather than force it.
 
-## Sizing without the API
+## Sizing with or without Apify
 
-The publishing API does not expose tag post counts. Size by:
+The publishing API does not expose tag post counts. When `APIFY_TOKEN` is set (or the Apify MCP connector includes `khadinakbar/instagram-hashtag-scraper`), call `lib.ApifyClient().fetch_hashtag_count(tag)` to read the live count and tier. Otherwise, size by:
 
 1. **Specificity heuristic:** the more specific and combined, the more niche. A
    single common word is broad.
